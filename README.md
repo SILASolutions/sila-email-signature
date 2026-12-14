@@ -1,6 +1,6 @@
 # SILA email signature maker
 
-Live at **https://emailsignature.sila-tech.co.in** (Vercel project `sila-email-signature`).
+Live at **https://emailsignature.sila-tech.co.in** (Vercel project `sila-email-signature`). Pushes to `main` deploy to the live site automatically.
 
 People pick their business vertical (SILA Group, SILA Properties, SILA Solutions or FFS), type their name, designation and 10-digit phone number, and download the signature as a JPG to add to Gmail. Only `@silagroup.co.in` Google accounts can open the site.
 
