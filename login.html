@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in – SILA email signature maker</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#191C1F);--panel:light-dark(#FFFFFF,#22262A);--ink:light-dark(#191C1F,#F7F6F2);--mute:light-dark(#5C615F,#9EA3A0);--line:light-dark(#E0DCD4,#33383C);--err:light-dark(#B3261E,#F2B8B5)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;padding:24px}
+.card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);padding:32px 28px}
+h1{font-size:26px;line-height:1.15;font-weight:600;margin:0 0 8px;letter-spacing:-0.01em}
+.sq{display:inline-block;width:.18em;height:.18em;background:#FDCD0B;margin-left:.05em}
+p{margin:0 0 20px;color:var(--mute)}
+#btn{min-height:44px}
+#msg{margin:16px 0 0;min-height:1.5em;font-size:14px}
+#msg.err{color:var(--err)}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>SILA email signature maker<span class="sq"></span></h1>
+  <p>Sign in with your SILA Google account (@silagroup.co.in) to continue.</p>
+  <div id="btn"></div>
+  <p id="msg" role="status"></p>
+</main>
+<script>
+const CLIENT_ID = "807259056960-svhvjnfc03tcj35v0fqjb6j1r42mkkt8.apps.googleusercontent.com";
+const msg = document.getElementById("msg");
+function say(t, err) { msg.textContent = t; msg.className = err ? "err" : ""; }
+
+async function onCredential(res) {
+  say("Signing you in…");
+  try {
+    const r = await fetch("/api/auth", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ credential: res.credential }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { say(d.error || "Sign-in failed. Please try again.", true); return; }
+    const next = new URLSearchParams(location.search).get("next");
+    location.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
+  } catch (e) {
+    say("Couldn't reach the server. Check your connection and try again.", true);
+  }
+}
+
+function start() {
+  if (!window.google || !google.accounts || !google.accounts.id) { setTimeout(start, 100); return; }
+  google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential, hd: "silagroup.co.in", ux_mode: "popup", auto_select: false });
+  google.accounts.id.renderButton(document.getElementById("btn"), { theme: "outline", size: "large", text: "signin_with", shape: "rectangular", width: 300 });
+}
+start();
+</script>
+</body>
+</html>

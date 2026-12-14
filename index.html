@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SILA email signature maker</title>
+<meta name="claude:search" content="An email signature maker for SILA Group, SILA Properties, SILA Solutions and FFS. Pick a business vertical from a dropdown, type a name, designation and phone number, and the signature is drawn as a white card with a live preview. Download it as a JPG and add it to Gmail.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet brand-desk utility.
+   IDEA: a proof sheet: the signature pinned on a grey ground.
+   PICTURE: the live signature JPG itself, large.
+   COLOUR and TYPE: SILA neutrals (Sand, Lead Black, Off White) with SILA Yellow focus; Geist. No rounded corners (brand rule).
+   LAYOUT: form column beside the proof; stacks under 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F6F2,#191C1F);--panel:light-dark(#FFFFFF,#22262A);--ink:light-dark(#191C1F,#F7F6F2);--mute:light-dark(#5C615F,#9EA3A0);--line:light-dark(#E0DCD4,#33383C);--acc:#FDCD0B}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(22px,4vw,44px) max(4vw,16px)}
+h1{font-size:clamp(28px,4vw,38px);line-height:1;letter-spacing:-0.01em;font-weight:600;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 22px;max-width:64ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>SILA email signature maker<span style="display:inline-block;width:.16em;height:.16em;background:#FDCD0B;margin-left:.04em"></span></h1>
+<p class="lead">Pick your business vertical, type your details and download the signature as a JPG. It's a picture, so it looks the same in every email app, in light and dark mode.</p>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.form{background:var(--panel);border:1px solid var(--line);padding:18px;display:grid;gap:14px}
+.form label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.form input,.form select{width:100%;font:16px Geist,system-ui,sans-serif;padding:10px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+.form input:focus,.form select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.tel{display:flex;align-items:stretch}.tel span{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-right:0;background:var(--bg);color:var(--ink);font-size:16px}.tel input{flex:1}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acts button{font:500 15px Geist,system-ui,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.acts button.pri{background:#191C1F;color:#fff;border-color:#191C1F}
+:root[data-theme=dark] .acts button.pri{background:#F7F6F2;color:#191C1F}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .acts button.pri{background:#F7F6F2;color:#191C1F}}
+.acts button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.msg{font-size:14px;color:var(--mute);min-height:1.4em}
+.proof{overflow:hidden;border:1px solid var(--line)}
+.ground{padding:26px 20px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;overflow-x:auto}
+.ground.l{background:#f4f4f4}.ground.d{background:#1f1f1f}
+.ground small{font-size:13px;color:#777}.ground.d small{color:#9a9a9a}
+.ground img{display:block;max-width:100%;height:auto;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+</style>
+<div class="grid">
+<form class="form" id="f" autocomplete="off">
+  <div><label for="br">Business vertical</label>
+    <select id="br">
+      <option value="group">SILA Group</option>
+      <option value="properties">SILA Properties</option>
+      <option value="solutions">SILA Solutions</option>
+      <option value="ffs">FFS Food Services — A SILA Company</option>
+    </select></div>
+  <div><label for="nm">Name</label><input id="nm" placeholder="Your name"></div>
+  <div><label for="ds">Designation</label><input id="ds" placeholder="e.g. Project Manager"></div>
+  <div><label for="ph">Phone</label><div class="tel"><span>+91</span><input id="ph" type="tel" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX"></div></div>
+  <p class="note">Your details stay in your browser. Nothing is sent anywhere.</p>
+  <div class="acts"><button type="button" class="pri" id="dl">Download JPG</button><button type="button" id="cp">Copy image</button></div>
+  <div class="msg" id="msg" role="status"></div>
+</form>
+<div class="proof">
+  <div class="ground l"><small>Preview</small><img id="pl" alt="Signature preview"></div>
+</div>
+</div>
+
+<style>
+.how{margin-top:28px;background:var(--panel);border:1px solid var(--line);padding:20px 22px}
+.how h2{font-size:18px;font-weight:600;margin:0 0 8px}
+.how ol{margin:0;padding-left:20px}.how li{margin:5px 0}
+.how p{color:var(--mute);font-size:14px;margin:12px 0 0}
+</style>
+<section class="how">
+  <h2>Add it to Gmail</h2>
+  <ol>
+    <li>Press <b>Download JPG</b>.</li>
+    <li>Upload the JPG to your Google Drive.</li>
+    <li>In Gmail, click the gear icon → <b>See all settings</b> → <b>General</b> → <b>Signature</b> → <b>Create new</b>.</li>
+    <li>Click the image icon in the signature toolbar → <b>Google Drive</b> → pick the JPG. Allow sharing when Gmail asks, or people you email will see a broken image.</li>
+    <li>Click the image and choose <b>Large</b>. Gmail inserts it at <b>Original size</b>, which is too big.</li>
+    <li>With the image still selected, click the link icon in the toolbar and enter <b>https://www.silagroup.co.in</b>, so clicking the signature opens the SILA website.</li>
+    <li>Under <b>Signature defaults</b>, choose the new signature for new emails and replies, then click <b>Save Changes</b> at the bottom.</li>
+  </ol>
+  <p>The JPG is saved at twice the screen size, so it stays sharp on phones and high-resolution screens. That is why it needs the <b>Large</b> size in Gmail. Prefer not to upload an image? Use the copy-and-paste version at <a href="https://silasign.sila-tech.co.in">silasign.sila-tech.co.in</a>.</p>
+</section>
+</div>
+
+<script>
+{
+const LOGOS={group:"logos/group.png",properties:"logos/properties.png",solutions:"logos/solutions.png",ffs:"logos/ffs.png"};
+const B={
+ group:{acc:"#FDCD0B",lh:30,title:"SILA Group"},
+ properties:{acc:"#D97843",lh:30,title:"SILA Properties"},
+ solutions:{acc:"#FF4B1F",lh:30,title:"SILA Solutions"},
+ ffs:{acc:"#FF4B1F",lh:40,title:"FFS"}
+};
+const SITE="www.silagroup.co.in",ADDR="A-301, Neelam Centre, Worli, Mumbai 400030",FONT="Geist, Arial, Helvetica, sans-serif",INK="#191C1F";
+const S=2,H=94,PL=20,PR=24,GAP=18;
+const $=id=>document.getElementById(id);
+const imgs={};
+const load=k=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.src=LOGOS[k];imgs[k]=i});
+let canvas=null,cur=null;
+try{const s=JSON.parse(localStorage.getItem("sila-sig-maker")||"null");if(s){$("br").value=s.b||"group";$("nm").value=s.n??$("nm").value;$("ds").value=s.d??$("ds").value;$("ph").value=(s.p??"").replace(/^\+?91\s*/,"").replace(/\D/g,"").slice(0,10)}}catch(e){}
+function draw(){
+  const k=$("br").value,b=B[k],logo=imgs[k];if(!logo||!logo.naturalWidth)return;
+  const v={n:$("nm").value.trim()||"Your Name",d:$("ds").value.trim()||"Designation",p:"+91 "+($("ph").value.replace(/\D/g,"").slice(0,10)||"XXXXXXXXXX")};
+  const lw=Math.round(logo.naturalWidth*b.lh/logo.naturalHeight);
+  const m=document.createElement("canvas").getContext("2d");
+  m.font=`600 15px ${FONT}`;const nw=m.measureText(v.n).width;
+  m.font=`15px ${FONT}`;const dw=m.measureText(v.d).width;
+  m.font=`13px ${FONT}`;const pw=m.measureText(v.p).width,sw=m.measureText(SITE).width;
+  m.font=`12px ${FONT}`;const aw=m.measureText(ADDR).width;
+  const tx=PL+lw+GAP+2+GAP,W=Math.ceil(tx+Math.max(nw+12+dw,pw+22+sw,aw)+PR);
+  const c=document.createElement("canvas");c.width=W*S;c.height=H*S;
+  const g=c.getContext("2d");g.scale(S,S);
+  g.fillStyle="#ffffff";g.fillRect(0,0,W,H);
+  g.imageSmoothingQuality="high";g.drawImage(logo,PL,(H-b.lh)/2,lw,b.lh);
+  g.fillStyle=b.acc;g.fillRect(PL+lw+GAP,15,2,H-30);
+  g.fillStyle=INK;g.textBaseline="alphabetic";
+  g.font=`600 15px ${FONT}`;g.fillText(v.n,tx,31);
+  g.font=`15px ${FONT}`;g.fillText(v.d,tx+nw+12,31);
+  g.font=`13px ${FONT}`;g.fillText(v.p,tx,52);
+  g.fillStyle=b.acc;g.fillRect(tx+pw+8,52-7,6,6);
+  g.fillStyle=INK;g.fillText(SITE,tx+pw+22,52);
+  g.fillStyle=INK;g.font=`12px ${FONT}`;g.fillText(ADDR,tx,72);
+  canvas=c;cur={k,v,W};
+  const url=c.toDataURL("image/jpeg",0.95);
+  {const im=$("pl");im.src=url;im.style.width=W+"px"}
+  try{localStorage.setItem("sila-sig-maker",JSON.stringify({b:k,n:$("nm").value,d:$("ds").value,p:$("ph").value}))}catch(e){}
+}
+const say=t=>{const m=$("msg");m.textContent=t;clearTimeout(m._t);m._t=setTimeout(()=>m.textContent="",5000)};
+let dl=null;
+$("dl").addEventListener("click",async()=>{
+  if(!canvas)return;
+  const blob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",0.95));
+  const nm=cur.v.n.replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"signature";
+  if(!dl){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`${B[cur.k].title} signature - ${nm}.jpg`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);say("Downloaded. Follow the steps below to add it to Gmail.");return}
+  try{await dl.save({filename:`${B[cur.k].title} signature - ${nm}.jpg`,data:blob});say("Saved. Follow the steps below to add it to Gmail.")}
+  catch(e){say(e&&e.code==="declined"?"Download cancelled.":"Couldn't download here.")}
+});
+$("cp").addEventListener("click",async()=>{
+  if(!canvas)return;
+  try{const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);say("Image copied.")}
+  catch(e){say("Copy was blocked here. Use Download JPG instead.")}
+});
+$("f").addEventListener("submit",e=>e.preventDefault());
+for(const id of["br","nm","ds","ph"])$(id).addEventListener("input",draw);
+$("br").addEventListener("change",draw);
+const fontsReady=(document.fonts?Promise.all(["400 15px Geist","600 15px Geist","400 13px Geist","400 12px Geist"].map(f=>document.fonts.load(f))).catch(()=>{}):Promise.resolve());
+Promise.all([...Object.keys(LOGOS).map(load),Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))])]).then(draw);
+if(document.fonts)document.fonts.ready.then(draw);
+if(window.claude&&claude.use)claude.use("downloads").then(d=>{dl=d}).catch(()=>{});
+}
+</script>
+</body>
+</html>
