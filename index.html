@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SILA email signature maker</title>
-<meta name="claude:search" content="An email signature maker for SILA Group, SILA Properties, SILA Solutions and FFS. Pick a business vertical from a dropdown, type a name, designation and phone number, and the signature is drawn as a white card with a live preview. Download it as a JPG and add it to Gmail.">
+<meta name="claude:search" content="An email signature maker for SILA Group, SILA Properties, SILA Solutions, SILA Advisory and FFS. Pick a business vertical from a dropdown, type a name, designation and phone number, and the signature is drawn as a white card with a live preview. Download it as a JPG and add it to Gmail.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -57,11 +57,18 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1;letter-spacing:-0.01em;font-weig
       <option value="group">SILA Group</option>
       <option value="properties">SILA Properties</option>
       <option value="solutions">SILA Solutions</option>
+      <option value="advisory">SILA Advisory</option>
       <option value="ffs">FFS Food Services — A SILA Company</option>
     </select></div>
   <div><label for="nm">Name</label><input id="nm" placeholder="Your name"></div>
   <div><label for="ds">Designation</label><input id="ds" placeholder="e.g. Project Manager"></div>
   <div><label for="ph">Phone</label><div class="tel"><span>+91</span><input id="ph" type="tel" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX"></div></div>
+  <div><label for="of">Office</label>
+    <select id="of">
+      <option value="mumbai">Mumbai</option>
+      <option value="bangalore">Bangalore</option>
+      <option value="other">Other (no address)</option>
+    </select></div>
   <p class="note">Your details stay in your browser. Nothing is sent anywhere.</p>
   <div class="acts"><button type="button" class="pri" id="dl">Download JPG</button><button type="button" id="cp">Copy image</button></div>
   <div class="msg" id="msg" role="status"></div>
@@ -94,22 +101,25 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1;letter-spacing:-0.01em;font-weig
 
 <script>
 {
-const LOGOS={group:"logos/group.png",properties:"logos/properties.png",solutions:"logos/solutions.png",ffs:"logos/ffs.png"};
+const LOGOS={group:"logos/group.png",properties:"logos/properties.png",solutions:"logos/solutions.png",ffs:"logos/ffs.png",advisory:"logos/advisory.png"};
 const B={
  group:{acc:"#FDCD0B",lh:30,title:"SILA Group"},
  properties:{acc:"#D97843",lh:30,title:"SILA Properties"},
  solutions:{acc:"#FF4B1F",lh:30,title:"SILA Solutions"},
- ffs:{acc:"#FF4B1F",lh:40,title:"FFS"}
+ ffs:{acc:"#FF4B1F",lh:40,title:"FFS"},
+ advisory:{acc:"#FF4B1F",lh:20,title:"SILA Advisory"}
 };
-const SITE="www.silagroup.co.in",ADDR="A-301, Neelam Centre, Worli, Mumbai 400030",FONT="Geist, Arial, Helvetica, sans-serif",INK="#191C1F";
+const OFFICES={mumbai:"A-301, Neelam Centre, Worli, Mumbai 400030",bangalore:"11th Floor, HMG Ambassador, Ashok Nagar, Bengaluru 560025",other:""};
+const SITE="www.silagroup.co.in",FONT="Geist, Arial, Helvetica, sans-serif",INK="#191C1F";
 const S=2,H=94,PL=20,PR=24,GAP=18;
 const $=id=>document.getElementById(id);
 const imgs={};
 const load=k=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.src=LOGOS[k];imgs[k]=i});
 let canvas=null,cur=null;
-try{const s=JSON.parse(localStorage.getItem("sila-sig-maker")||"null");if(s){$("br").value=s.b||"group";$("nm").value=s.n??$("nm").value;$("ds").value=s.d??$("ds").value;$("ph").value=(s.p??"").replace(/^\+?91\s*/,"").replace(/\D/g,"").slice(0,10)}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("sila-sig-maker")||"null");if(s){$("br").value=s.b||"group";$("nm").value=s.n??$("nm").value;$("ds").value=s.d??$("ds").value;$("ph").value=(s.p??"").replace(/^\+?91\s*/,"").replace(/\D/g,"").slice(0,10);if(s.o in OFFICES)$("of").value=s.o}}catch(e){}
 function draw(){
   const k=$("br").value,b=B[k],logo=imgs[k];if(!logo||!logo.naturalWidth)return;
+  const ADDR=OFFICES[$("of").value]??OFFICES.mumbai,y1=ADDR?31:41,y2=ADDR?52:62; // no address: centre the two lines
   const v={n:$("nm").value.trim()||"Your Name",d:$("ds").value.trim()||"Designation",p:"+91 "+($("ph").value.replace(/\D/g,"").slice(0,10)||"XXXXXXXXXX")};
   const lw=Math.round(logo.naturalWidth*b.lh/logo.naturalHeight);
   const m=document.createElement("canvas").getContext("2d");
@@ -124,16 +134,16 @@ function draw(){
   g.imageSmoothingQuality="high";g.drawImage(logo,PL,(H-b.lh)/2,lw,b.lh);
   g.fillStyle=b.acc;g.fillRect(PL+lw+GAP,15,2,H-30);
   g.fillStyle=INK;g.textBaseline="alphabetic";
-  g.font=`600 15px ${FONT}`;g.fillText(v.n,tx,31);
-  g.font=`15px ${FONT}`;g.fillText(v.d,tx+nw+12,31);
-  g.font=`13px ${FONT}`;g.fillText(v.p,tx,52);
-  g.fillStyle=b.acc;g.fillRect(tx+pw+8,52-7,6,6);
-  g.fillStyle=INK;g.fillText(SITE,tx+pw+22,52);
-  g.fillStyle=INK;g.font=`12px ${FONT}`;g.fillText(ADDR,tx,72);
+  g.font=`600 15px ${FONT}`;g.fillText(v.n,tx,y1);
+  g.font=`15px ${FONT}`;g.fillText(v.d,tx+nw+12,y1);
+  g.font=`13px ${FONT}`;g.fillText(v.p,tx,y2);
+  g.fillStyle=b.acc;g.fillRect(tx+pw+8,y2-7,6,6);
+  g.fillStyle=INK;g.fillText(SITE,tx+pw+22,y2);
+  if(ADDR){g.fillStyle=INK;g.font=`12px ${FONT}`;g.fillText(ADDR,tx,72)}
   canvas=c;cur={k,v,W};
   const url=c.toDataURL("image/jpeg",0.95);
   {const im=$("pl");im.src=url;im.style.width=W+"px"}
-  try{localStorage.setItem("sila-sig-maker",JSON.stringify({b:k,n:$("nm").value,d:$("ds").value,p:$("ph").value}))}catch(e){}
+  try{localStorage.setItem("sila-sig-maker",JSON.stringify({b:k,n:$("nm").value,d:$("ds").value,p:$("ph").value,o:$("of").value}))}catch(e){}
 }
 const say=t=>{const m=$("msg");m.textContent=t;clearTimeout(m._t);m._t=setTimeout(()=>m.textContent="",5000)};
 let dl=null;
@@ -151,8 +161,8 @@ $("cp").addEventListener("click",async()=>{
   catch(e){say("Copy was blocked here. Use Download JPG instead.")}
 });
 $("f").addEventListener("submit",e=>e.preventDefault());
-for(const id of["br","nm","ds","ph"])$(id).addEventListener("input",draw);
-$("br").addEventListener("change",draw);
+for(const id of["br","nm","ds","ph","of"])$(id).addEventListener("input",draw);
+for(const id of["br","of"])$(id).addEventListener("change",draw);
 const fontsReady=(document.fonts?Promise.all(["400 15px Geist","600 15px Geist","400 13px Geist","400 12px Geist"].map(f=>document.fonts.load(f))).catch(()=>{}):Promise.resolve());
 Promise.all([...Object.keys(LOGOS).map(load),Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))])]).then(draw);
 if(document.fonts)document.fonts.ready.then(draw);
