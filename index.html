@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SILA email signature maker</title>
-<meta name="claude:search" content="An email signature maker for SILA Group, SILA Properties, SILA Solutions and FFS. Pick a business vertical from a dropdown, type a name, designation and phone number, and the signature is drawn as a white card with a live preview. Download it as a JPG and add it to Gmail.">
+<meta name="claude:search" content="An email signature maker for SILA Group, SILA Properties, SILA Solutions, SILA Advisory and FFS. Pick a business vertical from a dropdown, type a name, designation and phone number, and the signature is drawn as a white card with a live preview. Download it as a JPG and add it to Gmail.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -57,6 +57,7 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1;letter-spacing:-0.01em;font-weig
       <option value="group">SILA Group</option>
       <option value="properties">SILA Properties</option>
       <option value="solutions">SILA Solutions</option>
+      <option value="advisory">SILA Advisory</option>
       <option value="ffs">FFS Food Services — A SILA Company</option>
     </select></div>
   <div><label for="nm">Name</label><input id="nm" placeholder="Your name"></div>
@@ -100,12 +101,13 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1;letter-spacing:-0.01em;font-weig
 
 <script>
 {
-const LOGOS={group:"logos/group.png",properties:"logos/properties.png",solutions:"logos/solutions.png",ffs:"logos/ffs.png"};
+const LOGOS={group:"logos/group.png",properties:"logos/properties.png",solutions:"logos/solutions.png",ffs:"logos/ffs.png",advisory:"logos/advisory.png"};
 const B={
  group:{acc:"#FDCD0B",lh:30,title:"SILA Group"},
  properties:{acc:"#D97843",lh:30,title:"SILA Properties"},
  solutions:{acc:"#FF4B1F",lh:30,title:"SILA Solutions"},
- ffs:{acc:"#FF4B1F",lh:40,title:"FFS"}
+ ffs:{acc:"#FF4B1F",lh:40,title:"FFS"},
+ advisory:{acc:"#FF4B1F",lh:20,title:"SILA Advisory"}
 };
 const OFFICES={mumbai:"A-301, Neelam Centre, Worli, Mumbai 400030",bangalore:"11th Floor, HMG Ambassador, Ashok Nagar, Bengaluru 560025",other:""};
 const SITE="www.silagroup.co.in",FONT="Geist, Arial, Helvetica, sans-serif",INK="#191C1F";
